@@ -7,7 +7,8 @@
         xmlns:selector="clr-namespace:PictureView.TemplateSelector"
         xmlns:vm="clr-namespace:PictureView.ViewModels"
         mc:Ignorable="d"
-        Title="Media Viewer" Height="450" Width="800" Icon="pack://application:,,,/PictureView;component/app-icon.png">
+        Title="Media Viewer" Height="450" Width="800" Icon="pack://application:,,,/PictureView;component/app-icon.png"
+        KeyDown="MainWindow_KeyDown">
 
     <Window.Resources>
         <DataTemplate x:Key="ExplorerTabTemplate" DataType="{x:Type vm:ExplorerTabViewModel}">
@@ -65,7 +66,14 @@
         </DataTemplate>
 
         <DataTemplate x:Key="ImageTabTemplate" DataType="{x:Type vm:ImageTabViewModel}">
-            <Image Source="{Binding Image}" Stretch="Uniform"/>
+            <Grid>
+                <Image Source="{Binding Image}" Stretch="{Binding Stretch}" Width="{Binding DisplayWidth}" Height="{Binding DisplayHeight}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       MouseLeftButtonDown="Image_MouseLeftButtonDown" MouseMove="Image_MouseMove" MouseLeftButtonUp="Image_MouseLeftButtonUp"/>
+                <Rectangle Stroke="White" StrokeThickness="2" Fill="#334D90FE"
+                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                           Margin="{Binding SelectionMargin}" Width="{Binding SelectionWidth}" Height="{Binding SelectionHeight}"
+                           Visibility="{Binding SelectionVisibility}"/>
+            </Grid>
         </DataTemplate>
     </Window.Resources>
 
@@ -95,18 +103,19 @@
                     <MenuItem Header="Quit" Command="{Binding Path=QuitCommand}"/>
                 </MenuItem>
                 <MenuItem Header="Edition">
-                    <MenuItem Header="Cut"/>
-                    <MenuItem Header="Copy"/>
-                    <MenuItem Header="Paste"/>
-                    <MenuItem Header="Delete"/>
-                    <MenuItem Header="Rename"/>
+                    <MenuItem Header="Select All" Command="{Binding SelectAllCommand}"/>
+                    <MenuItem Header="Cut" Command="{Binding CutCommand}"/>
+                    <MenuItem Header="Copy" Command="{Binding CopyCommand}"/>
+                    <MenuItem Header="Paste" Command="{Binding PasteCommand}"/>
+                    <MenuItem Header="Delete" Command="{Binding DeleteCommand}"/>
+                    <MenuItem Header="Rename" Command="{Binding RenameCommand}"/>
                 </MenuItem>
                 <MenuItem Header="View">
-                    <MenuItem Header="Full screen"/>
-                    <MenuItem Header="Real size"/>
+                    <MenuItem Header="Full screen" Command="{Binding FullScreenCommand}"/>
+                    <MenuItem Header="Real size" Command="{Binding RealSizeCommand}"/>
                     <MenuItem Header="Adjust">
-                        <MenuItem Header="No Adjustment"/>
-                        <MenuItem Header="Adjust to the size of the window"/>
+                        <MenuItem Header="No Adjustment" Command="{Binding RealSizeCommand}"/>
+                        <MenuItem Header="Adjust to the size of the window" Command="{Binding AdjustToWindowCommand}"/>
                         <MenuItem Header="Adjust to the width of the window"/>
                     </MenuItem>
                     <Separator/>

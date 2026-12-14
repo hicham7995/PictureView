@@ -1,8 +1,8 @@
 namespace PictureView.ViewModels
 {
+    using System;
     using System.Collections.ObjectModel;
     using System.ComponentModel;
-    using System;
     using System.Collections.ObjectModel;
     using System.IO;
     using System.Linq;
@@ -30,6 +30,28 @@ namespace PictureView.ViewModels
         public RelayCommand PrintCommand { get; }
 
         public RelayCommand RecentFileCommand { get; }
+
+        public RelayCommand SelectAllCommand { get; }
+
+        public RelayCommand CopyCommand { get; }
+
+        public RelayCommand CutCommand { get; }
+
+        public RelayCommand PasteCommand { get; }
+
+        public RelayCommand DeleteCommand { get; }
+
+        public RelayCommand RenameCommand { get; }
+
+        public RelayCommand FullScreenCommand { get; }
+
+        public RelayCommand RealSizeCommand { get; }
+
+        public RelayCommand AdjustToWindowCommand { get; }
+
+        public event EventHandler<bool>? FullScreenChanged;
+
+        public event EventHandler? RenameRequested;
 
         public object? SelectedTab
         {
@@ -92,6 +114,15 @@ namespace PictureView.ViewModels
                     this.OpenFiles(new[] { path });
                 }
             });
+            this.SelectAllCommand = new RelayCommand(_ => this.SelectAll(), _ => this.SelectedTab is ImageTabViewModel);
+            this.CopyCommand = new RelayCommand(_ => this.SelectedImage?.CopySelection(), _ => this.SelectedImage?.HasSelection == true);
+            this.CutCommand = new RelayCommand(_ => this.SelectedImage?.CutSelection(), _ => this.SelectedImage?.HasSelection == true);
+            this.PasteCommand = new RelayCommand(_ => this.SelectedImage?.Paste(), _ => this.SelectedImage is not null);
+            this.DeleteCommand = new RelayCommand(_ => this.SelectedImage?.DeleteSelection(), _ => this.SelectedImage?.HasSelection == true);
+            this.RenameCommand = new RelayCommand(_ => this.RenameRequested?.Invoke(this, EventArgs.Empty), _ => this.SelectedTab is ImageTabViewModel);
+            this.FullScreenCommand = new RelayCommand(_ => this.ToggleFullScreen());
+            this.RealSizeCommand = new RelayCommand(_ => this.SelectedImage?.UseRealSize(), _ => this.SelectedTab is ImageTabViewModel);
+            this.AdjustToWindowCommand = new RelayCommand(_ => this.SelectedImage?.AdjustToWindow(), _ => this.SelectedTab is ImageTabViewModel);
         }
 
         private void ShowExplorerTab()
@@ -114,7 +145,7 @@ namespace PictureView.ViewModels
 
         private void OpenFiles()
         {
-            string filter = "Images|*.bmp;*.jpg;*.jpeg;*.png;*.gif;*.tif;*.tiff;*.ico;*.webp|All files|*.*";
+            string filter = "Handled images|*.png;*.tif;*.tiff;*.webp;*.avif;*.bmp;*.jpg;*.jpeg;*.ico";
             this.OpenFiles(this.fileDialogService.OpenFiles(filter, true));
         }
 
@@ -181,10 +212,13 @@ namespace PictureView.ViewModels
 
         private void SaveSelectedTab()
         {
-            if (this.SelectedTab is ImageTabViewModel imageTab)
+            if (this.SelectedTab is not ImageTabViewModel imageTab)
             {
-                imageTab.Save();
+                return;
             }
+
+            imageTab.Save();
+            this.RefreshSavedTab(imageTab);
         }
 
         private void SaveSelectedTabAs()
@@ -209,6 +243,57 @@ namespace PictureView.ViewModels
 
             imageTab.SaveAs(filePath);
             this.lastSaveDirectory = Path.GetDirectoryName(filePath) ?? initialDirectory;
+            this.RefreshSavedTab(imageTab);
+        }
+
+        public void RenameSelectedTab(string newName)
+        {
+            if (this.SelectedImage is null)
+            {
+                return;
+            }
+
+            string oldPath = this.SelectedImage.FilePath;
+            this.SelectedImage.Rename(newName);
+            if (!string.Equals(oldPath, this.SelectedImage.FilePath, StringComparison.OrdinalIgnoreCase))
+            {
+                this.AddRecentFile(this.SelectedImage.FilePath);
+            }
+        }
+
+        private void RefreshSavedTab(ImageTabViewModel savedTab)
+        {
+            if (!File.Exists(savedTab.FilePath))
+            {
+                return;
+            }
+
+            int index = this.Tabs.IndexOf(savedTab);
+            if (index < 0)
+            {
+                return;
+            }
+
+            var refreshed = new ImageTabViewModel(savedTab.FilePath, imageTab => this.CloseTab(imageTab));
+            this.Tabs[index] = refreshed;
+            this.SelectedTab = refreshed;
+            this.AddRecentFile(refreshed.FilePath);
+        }
+
+        private ImageTabViewModel? SelectedImage => this.SelectedTab as ImageTabViewModel;
+
+        private void SelectAll()
+        {
+            this.SelectedImage?.SelectAll();
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private bool isFullScreen;
+
+        private void ToggleFullScreen()
+        {
+            this.isFullScreen = !this.isFullScreen;
+            this.FullScreenChanged?.Invoke(this, this.isFullScreen);
         }
 
         private void PrintSelectedTab()

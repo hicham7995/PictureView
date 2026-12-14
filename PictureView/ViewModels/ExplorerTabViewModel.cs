@@ -57,18 +57,26 @@ namespace PictureView.ViewModels
 
         public void LoadFiles(string folder)
         {
-            if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+            try
             {
-                return;
+                if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+                {
+                    return;
+                }
+
+                var fullPath = Path.GetFullPath(folder);
+                this.SetProperty(ref this.currentFolder, fullPath);
+                this.ExplorerFiles.Clear();
+
+                foreach (var file in Directory.EnumerateFiles(fullPath).OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
+                {
+                    this.ExplorerFiles.Add(new ExplorerFileViewModel(file, this.OpenImageCommand));
+                }
             }
-
-            var fullPath = Path.GetFullPath(folder);
-            this.SetProperty(ref this.currentFolder, fullPath);
-            this.ExplorerFiles.Clear();
-
-            foreach (var file in Directory.EnumerateFiles(fullPath).OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
+            catch (Exception ex)
             {
-                this.ExplorerFiles.Add(new ExplorerFileViewModel(file, this.OpenImageCommand));
+                // Handle exceptions (e.g., log the error, show a message to the user, etc.)
+                Console.WriteLine($"Error loading files from folder '{folder}': {ex.Message}");
             }
         }
 

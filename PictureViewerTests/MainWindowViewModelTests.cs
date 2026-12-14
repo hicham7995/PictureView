@@ -147,5 +147,117 @@ namespace PictureViewerTests
 
             dialogServiceMock.Verify(service => service.PrintImage(It.IsAny<System.Windows.Media.Imaging.BitmapSource>()), Times.Once);
         }
+
+        [Test]
+        [STAThread]
+        public void Should_Open_Saved_As_File_In_Current_Tab()
+        {
+            var dialogServiceMock = new Mock<IFileDialogService>();
+            var shutdownMock = new Mock<IApplicationShutDownService>();
+            var imagePath = System.IO.Path.GetFullPath("./ChatGPT Image 9 juil. 2025, 19_34_01.png");
+            var destination = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "PictureView-saved-as.png");
+            dialogServiceMock.Setup(service => service.SaveFile(It.IsAny<string>(), It.IsAny<string>())).Returns(destination);
+            var viewmodel = new MainWindowViewModel(dialogServiceMock.Object, shutdownMock.Object);
+
+            viewmodel.OpenCommand.Execute(imagePath);
+            viewmodel.SaveAsCommand.Execute(null);
+
+            var savedTab = viewmodel.SelectedTab as ImageTabViewModel;
+            Assert.That(savedTab, Is.Not.Null);
+            Assert.That(savedTab!.FilePath, Is.EqualTo(destination));
+            Assert.That(savedTab.Title, Is.EqualTo("PictureView-saved-as.png"));
+        }
+
+        [Test]
+        [STAThread]
+        public void Should_Select_All_Enable_Edit_Commands()
+        {
+            var dialogServiceMock = new Mock<IFileDialogService>();
+            var shutdownMock = new Mock<IApplicationShutDownService>();
+            var imagePath = System.IO.Path.GetFullPath("./ChatGPT Image 9 juil. 2025, 19_34_01.png");
+            var viewmodel = new MainWindowViewModel(dialogServiceMock.Object, shutdownMock.Object);
+
+            viewmodel.OpenCommand.Execute(imagePath);
+            viewmodel.SelectAllCommand.Execute(null);
+
+            Assert.That(viewmodel.CopyCommand.CanExecute(null), Is.True);
+            Assert.That(viewmodel.CutCommand.CanExecute(null), Is.True);
+            Assert.That(viewmodel.DeleteCommand.CanExecute(null), Is.True);
+        }
+
+        [Test]
+        [STAThread]
+        public void Should_Delete_Selected_Part_And_Mark_Tab_Modified()
+        {
+            var dialogServiceMock = new Mock<IFileDialogService>();
+            var shutdownMock = new Mock<IApplicationShutDownService>();
+            var imagePath = System.IO.Path.GetFullPath("./ChatGPT Image 9 juil. 2025, 19_34_01.png");
+            var viewmodel = new MainWindowViewModel(dialogServiceMock.Object, shutdownMock.Object);
+
+            viewmodel.OpenCommand.Execute(imagePath);
+            viewmodel.SelectAllCommand.Execute(null);
+            viewmodel.DeleteCommand.Execute(null);
+
+            var imageTab = viewmodel.SelectedTab as ImageTabViewModel;
+            Assert.That(imageTab, Is.Not.Null);
+            Assert.That(imageTab!.IsModified, Is.True);
+            Assert.That(imageTab.HasSelection, Is.False);
+        }
+
+        [Test]
+        [STAThread]
+        public void Should_Rename_Current_Tab_File()
+        {
+            var source = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "PictureView-rename-source.png");
+            var imagePath = System.IO.Path.GetFullPath("./ChatGPT Image 9 juil. 2025, 19_34_01.png");
+            System.IO.File.Copy(imagePath, source, true);
+            if(System.IO.File.Exists(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "renamed-picture.png")))
+            {
+                System.IO.File.Delete(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "renamed-picture.png"));
+            }
+
+            var dialogServiceMock = new Mock<IFileDialogService>();
+            var shutdownMock = new Mock<IApplicationShutDownService>();
+            var viewmodel = new MainWindowViewModel(dialogServiceMock.Object, shutdownMock.Object);
+            viewmodel.OpenCommand.Execute(source);
+
+            viewmodel.RenameSelectedTab("renamed-picture.png");
+
+            var imageTab = viewmodel.SelectedTab as ImageTabViewModel;
+            Assert.That(System.IO.File.Exists(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "renamed-picture.png")), Is.True);
+            Assert.That(imageTab!.Title, Is.EqualTo("renamed-picture.png"));
+        }
+
+        [Test]
+        [STAThread]
+        public void Should_Use_Real_Size_For_Selected_Image()
+        {
+            var dialogServiceMock = new Mock<IFileDialogService>();
+            var shutdownMock = new Mock<IApplicationShutDownService>();
+            var imagePath = System.IO.Path.GetFullPath("./ChatGPT Image 9 juil. 2025, 19_34_01.png");
+            var viewmodel = new MainWindowViewModel(dialogServiceMock.Object, shutdownMock.Object);
+
+            viewmodel.OpenCommand.Execute(imagePath);
+            viewmodel.RealSizeCommand.Execute(null);
+
+            var imageTab = viewmodel.SelectedTab as ImageTabViewModel;
+            Assert.That(imageTab!.Stretch, Is.EqualTo(System.Windows.Media.Stretch.None));
+        }
+
+        [Test]
+        [STAThread]
+        public void Should_Adjust_Selected_Image_To_Window()
+        {
+            var dialogServiceMock = new Mock<IFileDialogService>();
+            var shutdownMock = new Mock<IApplicationShutDownService>();
+            var imagePath = System.IO.Path.GetFullPath("./ChatGPT Image 9 juil. 2025, 19_34_01.png");
+            var viewmodel = new MainWindowViewModel(dialogServiceMock.Object, shutdownMock.Object);
+
+            viewmodel.OpenCommand.Execute(imagePath);
+            viewmodel.AdjustToWindowCommand.Execute(null);
+
+            var imageTab = viewmodel.SelectedTab as ImageTabViewModel;
+            Assert.That(imageTab!.Stretch, Is.EqualTo(System.Windows.Media.Stretch.Uniform));
+        }
     }
 }

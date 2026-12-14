@@ -30,4 +30,55 @@ Add also relevant test for the Feature
   On the MainWindow when I click the "Print" button it should display the "Print" dialog box with the preview of the image to be printed, the print to use
   And when I click ok it should print the image
   Add the covering tests as usual
+ ## Feature eight
+  The Tab of the Menu -> Browse should show only handled files : PNG, Tif, WebP, Avif,bmp,jpg and ico
+  Add usual tests and coverage
+ ## Feature nine
+   After the save as was validated and save, the current tab should open the newly created file
+   Samething for the save button if something was changed.
+   Add usual tests and coverage
+  ## Feature Ten 
+  The Edtion "cut" menu should be disabled if nothing was selected on the screen
+  ## Feature Eleven
+ The Edition "Select all" should select all the picture.
+ A white grid should be visible and round all the picture showing that all the picture was selected
+ Then the coypy button and the cut button should be enabled
+ Add usual tests coverage
+ 
+## Feature Twelve
+  If something was selected on the screen, when I click the copy button or the cut button
+  Then I should put on the clipboard the selected part of the screen
+  When I click the cut button then it should be removed from the screen, leaving a blank
+  Add usual tests and coverage
+## Feature Thirtheen
+  If something is on the clipboard and I click on the past button
+  Then it should be pasted on selected part of the screen
+  Add usual tests and coverage
+## Feature Fourteen
+  If something was selected on the screen, when I click the delete button
+  Then It should be removed from the screen and leave a blank instead
+  Add usual tests and coverage
+ ## Feature Fifthteen
+  If I click the Edition->rename button then a small dialog box should appear with cancel or ok buttons
+  Then I could put a name to rename the current selected tab
+  When I click ok then the file is renamed with the new name and we keep the focus on the newly renamed file
+  If I click cancel nothing happen
+    Add usual tests and coverage
+## Feature Sixteen
+ If I click on View Full Screen
+ The current tab/ picture should be displayed Full screen.
+ I need to type Esc to go out of mode Full Screen
+ Add Usual tests and coverage
+## Feature Eighteen 
+  If I click on View Real size
+ The current tab/ picture should be displayed with the Real Size format.
+ Add Usual tests and coverage
+## Feature NineTeen
+  if I click on View -> Adjust -> No Adjustement
+  Then the current Tab/Picture Should be displated with the Real Size Format.
+  Add Usual tests and coverage
+## Feature Twenty
+  if I click on View -> Adjust -> Adjust to the size of the window
+  Then the current Tab/Picture Should be adjusted to the size of the window
+  Add Usual tests and coverage
   

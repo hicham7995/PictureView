@@ -25,5 +25,29 @@ namespace PictureView.ViewModels
         RelayCommand SaveAsCommand { get; }
 
         RelayCommand PrintCommand { get; }
+
+        RelayCommand SelectAllCommand { get; }
+
+        RelayCommand CopyCommand { get; }
+
+        RelayCommand CutCommand { get; }
+
+        RelayCommand PasteCommand { get; }
+
+        RelayCommand DeleteCommand { get; }
+
+        RelayCommand RenameCommand { get; }
+
+        RelayCommand FullScreenCommand { get; }
+
+        RelayCommand RealSizeCommand { get; }
+
+        RelayCommand AdjustToWindowCommand { get; }
+
+        event EventHandler<bool>? FullScreenChanged;
+
+        event EventHandler? RenameRequested;
+
+        void RenameSelectedTab(string newName);
     }
 }

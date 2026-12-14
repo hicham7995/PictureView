@@ -4,3 +4,7 @@ Compilation ok
 Ne fonctionne plus : 
  - L'ouverture des fichiers
  - La fermeture de l'application
+----- 12-07 ------
+Browse mode : 
+slowness on browse mode
+ Files are very slow to be displayed
